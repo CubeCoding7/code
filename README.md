@@ -1,0 +1,109 @@
+# Reverse Code Demo
+
+Enter a five-digit **test code you create** on the first page. A program on your Linux PC receives the request, reverses the digits, opens the same website at `/code`, and fills its text box.
+
+Examples: `12345` → `54321`, `12000` → `00021`, `00123` → `32100`.
+
+## Try it on your Linux PC
+
+You need Python 3.10 or newer and a desktop web browser. The local demo and PC runner have no Python package dependencies.
+
+1. Extract `reverse-code-demo.zip`.
+2. Open a terminal **inside the extracted `reverse-code-demo` folder**, in your normal Linux desktop session.
+3. Run:
+
+   ```bash
+   python3 demo.py
+   ```
+
+4. The first page opens in your default browser. If it does not, copy the private test link printed in the terminal into your browser.
+5. Enter `12345` and press **Reverse & send**. Within about two seconds, a second tab should open at `http://127.0.0.1:8765/code` with `54321` filled in.
+
+Keep the terminal open. Press **Ctrl+C** to stop the website and runner. The demo creates `.server.json`, `.runner.json`, and a `data` folder beside the source files. Do not publish the settings files; they contain the keys for your installation.
+
+If your desktop does not pick the correct browser, try:
+
+```bash
+BROWSER=firefox python3 demo.py
+```
+
+Run this from your graphical desktop, not a headless SSH session. The PC must be awake, connected, and signed into its desktop for the visible browser part to work.
+
+## What opens and how the field is filled
+
+The runner opens `/code#value=54321`. The destination page reads the fragment, sets the text field, and removes the fragment from the address bar. It fills the field immediately; it does not simulate physical keyboard presses or submit a form. Reloading the destination clears the filled value; send a new test to repeat it.
+
+The destination is always `/code` on your configured website. Requests cannot choose an executable, shell command, or another destination. The runner only makes outgoing requests; it does not need an inbound port on your PC.
+
+## Put the website on your real domain
+
+`example.com` is a placeholder. Nothing in this download has been deployed there. The working local addresses are `/` and `/code` on `http://127.0.0.1:8765`.
+
+This project needs a Python web host with persistent disk. Static HTML hosting by itself will not run the queue/API. The server can live on a separate machine while `runner.py` runs on your Linux desktop.
+
+1. Copy the project folder to the server. On a fresh copy, generate settings with your actual HTTPS address:
+
+   ```bash
+   python3 setup.py --url https://your-domain.com
+   ```
+
+   If you already ran the local demo, edit `base_url` in **both** settings files instead. Keep their existing keys. Setup will not overwrite settings automatically. Save the private test link printed by setup; its `#key=...` portion enables sending. Share that link only with people you want to trigger this test on your PC.
+
+2. Install a production WSGI server in a virtual environment and start the website:
+
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/python -m pip install gunicorn
+   .venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8765 'server:create_app()'
+   ```
+
+   Put your HTTPS reverse proxy in front of `127.0.0.1:8765`, preserve the public Host header, and route your domain to this server. Do not use `server.py`'s development server as a public web server. Keep this application's `data` directory on persistent local disk and use one server instance; do not share the SQLite file over a network filesystem. Configure your hosting provider's process manager to keep Gunicorn running.
+
+3. On your Linux PC, keep `runner.py`, `common.py`, and the matching `.runner.json` in one folder. The PC does not need the server's `.server.json`. Run:
+
+   ```bash
+   python3 runner.py
+   ```
+
+4. Open the private test link for your real domain. Enter a test code. The Linux runner should open `https://your-domain.com/code` and fill the reversed digits.
+
+If you changed `base_url` manually, the test link is your new root address followed by `/#key=` and the `submit_key` from `.server.json`. The runner key stays in `.runner.json` and never goes into the page or a shared link. Both files must use the exact public origin, including any nonstandard port.
+
+For automatic startup, add `python3 /absolute/path/to/runner.py` to your desktop's startup applications. Start only one runner for this queue. This is intended to run during your logged-in desktop session.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `demo.py` | Starts the local site and runner together |
+| `setup.py` | Creates separate website and PC keys |
+| `server.py` | Serves the two pages and stores pending requests |
+| `runner.py` | Reverses the code and opens the browser on Linux |
+| `common.py` | Shared configuration and input validation |
+| `web/` | Both pages, styles, and their JavaScript |
+| `tests/test_flow.py` | Standard-library integration tests |
+
+## Delivery behavior
+
+- Only strings containing exactly five ASCII digits are accepted. Codes are never converted to numbers.
+- Pending requests survive a server restart and are valid for ten minutes. Expired requests are removed when the queue is next used.
+- A job is leased for sixty seconds and may be claimed at most three times. If the browser cannot open, the next attempt waits for the lease to expire.
+- Acknowledged jobs are removed from the queue. An acknowledgement means the browser launch reported success, not that the user saw the page. The entry page reports **Queued**, not a confirmed delivery.
+- A transient acknowledgement failure is retried without reopening the tab while the runner stays running. A crash between opening a tab and acknowledging it can cause a duplicate tab after restart. Re-submitting after a completed job also creates a new test.
+- This demonstration is for your own made-up codes. It is not an authentication or password-reset system.
+
+## Validation
+
+Run the included tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+All ten integration tests passed. They cover reversal and zeros, invalid input, key separation, cross-origin submissions, queue persistence, leases, and temporary acknowledgement failures. Python compilation and JavaScript syntax checks passed too. The one-command demo was checked using a test executable in place of the browser: startup, `12000` → `00021`, settings permissions, and Ctrl+C shutdown passed. The destination script also passed simulated-DOM checks for valid and invalid codes, input events, and removal of the URL fragment. A full browser check was blocked because the build environment had no working Chromium installation and its download was unavailable. The actual desktop launch and page rendering still need your local test.
+
+References used for the implementation:
+
+- [Python browser opening API](https://docs.python.org/3/library/webbrowser.html)
+- [URL fragments in JavaScript](https://developer.mozilla.org/en-US/docs/Web/API/Location/hash)
+- [Gunicorn deployment](https://flask.palletsprojects.com/en/stable/deploying/gunicorn/)
