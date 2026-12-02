@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Relay · Send a test</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/entry.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">↔ <span>Code Relay</span></a><span class="badge">TEST DEMO</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">01 / SEND</p><h1>Five digits.<br>One little flip.</h1><p class="lede">Enter your test code here. Your Linux PC will open a second page with the digits in reverse.</p></section>
+    <section class="card" aria-labelledby="form-title">
+      <div class="card-top"><span class="dot"></span><span>Your test workspace</span></div>
+      <h2 id="form-title">Send a code to your PC</h2>
+      <form id="code-form">
+        <label for="code">Five-digit test code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" placeholder="12345" autocomplete="off" required autofocus aria-describedby="hint">
+        <p class="hint" id="hint">Use any five digits you create. Leading zeros are kept.</p>
+        <button id="send" type="submit">Reverse &amp; send <span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Keep the Linux runner open on your PC.</p>
+    </section>
+    <div class="example"><span>YOU ENTER <b>12345</b></span><span class="arrow" aria-hidden="true">→</span><span>YOUR PC FILLS <b>54321</b></span></div>
+  </main>
+  <footer>Code Relay · A small demo for your own test codes.</footer>
+</body>
+</html>
