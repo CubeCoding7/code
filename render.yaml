@@ -1,0 +1,18 @@
+# Put the contents of this project folder at the root of your Git repository.
+# Render: https://dashboard.render.com/blueprints > New Blueprint Instance.
+services:
+  - type: web
+    name: reverse-code-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 'server:create_app()'
+    healthCheckPath: /healthz
+    envVars:
+      - key: RELAY_SUBMIT_KEY
+        generateValue: true
+      - key: RELAY_RUNNER_KEY
+        generateValue: true
+      - key: RELAY_DB_PATH
+        value: /tmp/reverse-code/jobs.sqlite3
+

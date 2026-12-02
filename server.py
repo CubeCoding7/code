@@ -3,6 +3,7 @@
 import argparse
 import hmac
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -12,7 +13,7 @@ from http import HTTPStatus
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
-from common import ROOT, SERVER_CONFIG, is_code, read_settings
+from common import ROOT, is_code, server_settings
 
 TTL_SECONDS = 600
 LEASE_SECONDS = 60
@@ -123,11 +124,15 @@ def valid_id(value):
 
 
 def create_app(config=None, db_path=None):
-    config = config or read_settings(SERVER_CONFIG, "server")
-    jobs = JobStore(db_path or ROOT / "data" / "jobs.sqlite3")
+    config = config if config is not None else server_settings()
+    jobs = JobStore(db_path or os.environ.get("RELAY_DB_PATH") or ROOT / "data" / "jobs.sqlite3")
 
     def route(env):
         path, method = env.get("PATH_INFO", "/"), env["REQUEST_METHOD"]
+        if path == "/healthz" and method in ("GET", "HEAD"):
+            with jobs.connect() as db:
+                db.execute("SELECT 1 FROM jobs LIMIT 1").fetchone()
+            return 200, {"status": "ok"}, None
         if path in ASSETS and method in ("GET", "HEAD"):
             name, content_type = ASSETS[path]
             return 200, (ROOT / "web" / name).read_bytes(), content_type

@@ -12,7 +12,7 @@ try {
 if (location.hash) history.replaceState(null, "", location.pathname);
 if (!testKey) {
   button.disabled = true;
-  statusText.textContent = "Open the private test link printed by demo.py or setup.py to enable sending.";
+  statusText.textContent = "Open the private test link you saved during setup to enable sending.";
 }
 let pending = null;
 form.addEventListener("submit", async (event) => {

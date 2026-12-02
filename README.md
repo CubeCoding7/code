@@ -4,6 +4,10 @@ Enter a five-digit **test code you create** on the first page. A program on your
 
 Examples: `12345` → `54321`, `12000` → `00021`, `00123` → `32100`.
 
+## Use your laptop away from home
+
+Follow **[RENDER_SETUP.md](RENDER_SETUP.md)** to host the website on Render and run the receiver on your Linux PC. The laptop uses only a browser. The package includes `render.yaml` for deployment and `configure_pc.py` to connect the PC to the hosted site. The local demo below is an optional first check on one machine.
+
 ## Try it on your Linux PC
 
 You need Python 3.10 or newer and a desktop web browser. The local demo and PC runner have no Python package dependencies.
@@ -39,7 +43,7 @@ The destination is always `/code` on your configured website. Requests cannot ch
 
 `example.com` is a placeholder. Nothing in this download has been deployed there. The working local addresses are `/` and `/code` on `http://127.0.0.1:8765`.
 
-This project needs a Python web host with persistent disk. Static HTML hosting by itself will not run the queue/API. The server can live on a separate machine while `runner.py` runs on your Linux desktop.
+This project needs a Python web service. Static HTML hosting by itself will not run the queue/API. The server can live on a separate machine while `runner.py` runs on your Linux desktop. Persistent disk preserves pending requests across restarts; temporary storage also works for immediate tests, with queue loss on host restarts. For Render, use the dedicated guide above.
 
 1. Copy the project folder to the server. On a fresh copy, generate settings with your actual HTTPS address:
 
@@ -53,7 +57,7 @@ This project needs a Python web host with persistent disk. Static HTML hosting b
 
    ```bash
    python3 -m venv .venv
-   .venv/bin/python -m pip install gunicorn
+   .venv/bin/python -m pip install -r requirements.txt
    .venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8765 'server:create_app()'
    ```
 
@@ -67,7 +71,7 @@ This project needs a Python web host with persistent disk. Static HTML hosting b
 
 4. Open the private test link for your real domain. Enter a test code. The Linux runner should open `https://your-domain.com/code` and fill the reversed digits.
 
-If you changed `base_url` manually, the test link is your new root address followed by `/#key=` and the `submit_key` from `.server.json`. The runner key stays in `.runner.json` and never goes into the page or a shared link. Both files must use the exact public origin, including any nonstandard port.
+For a hosted site, `python3 configure_pc.py` can update `.runner.json` and print the correctly encoded entry link. The runner key stays in `.runner.json` and never goes into the page or a shared link. Both server and runner must use the exact public origin, including any nonstandard port.
 
 For automatic startup, add `python3 /absolute/path/to/runner.py` to your desktop's startup applications. Start only one runner for this queue. This is intended to run during your logged-in desktop session.
 
@@ -80,13 +84,17 @@ For automatic startup, add `python3 /absolute/path/to/runner.py` to your desktop
 | `server.py` | Serves the two pages and stores pending requests |
 | `runner.py` | Reverses the code and opens the browser on Linux |
 | `common.py` | Shared configuration and input validation |
+| `configure_pc.py` | Connects this Linux PC to a hosted website |
+| `render.yaml` | Render Free web-service deployment configuration |
+| `requirements.txt` | Dependency for the hosted web server |
+| `RENDER_SETUP.md` | Instructions for laptop-to-PC use across the internet |
 | `web/` | Both pages, styles, and their JavaScript |
-| `tests/test_flow.py` | Standard-library integration tests |
+| `tests/` | Standard-library integration and hosted-configuration tests |
 
 ## Delivery behavior
 
 - Only strings containing exactly five ASCII digits are accepted. Codes are never converted to numbers.
-- Pending requests survive a server restart and are valid for ten minutes. Expired requests are removed when the queue is next used.
+- Pending requests are valid for ten minutes and survive a server restart if the database file is preserved. Render Free's temporary storage can lose the queue on restarts, redeploys, or sleep. Expired requests are removed when the queue is next used.
 - A job is leased for sixty seconds and may be claimed at most three times. If the browser cannot open, the next attempt waits for the lease to expire.
 - Acknowledged jobs are removed from the queue. An acknowledgement means the browser launch reported success, not that the user saw the page. The entry page reports **Queued**, not a confirmed delivery.
 - A transient acknowledgement failure is retried without reopening the tab while the runner stays running. A crash between opening a tab and acknowledging it can cause a duplicate tab after restart. Re-submitting after a completed job also creates a new test.
@@ -100,7 +108,7 @@ Run the included tests:
 python3 -m unittest discover -s tests -v
 ```
 
-All ten integration tests passed. They cover reversal and zeros, invalid input, key separation, cross-origin submissions, queue persistence, leases, and temporary acknowledgement failures. Python compilation and JavaScript syntax checks passed too. The one-command demo was checked using a test executable in place of the browser: startup, `12000` → `00021`, settings permissions, and Ctrl+C shutdown passed. The destination script also passed simulated-DOM checks for valid and invalid codes, input events, and removal of the URL fragment. A full browser check was blocked because the build environment had no working Chromium installation and its download was unavailable. The actual desktop launch and page rendering still need your local test.
+All 16 automated tests passed. They cover reversal and zeros, invalid input, key separation, cross-origin submissions, queue persistence, leases, temporary acknowledgement failures, and Render configuration. The Gunicorn production server also passed a local concurrent-submission smoke test. The original one-command demo was checked using a test executable in place of the browser: startup, `12000` → `00021`, settings permissions, and Ctrl+C shutdown passed. The destination script also passed simulated-DOM checks for valid and invalid codes, input events, and removal of the URL fragment. A full browser check was blocked because the build environment had no working Chromium installation and its download was unavailable. The actual desktop launch, page rendering, and live Render deployment still need your local/deployed test.
 
 References used for the implementation:
 

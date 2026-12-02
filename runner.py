@@ -34,10 +34,15 @@ class Runner:
                                    "Authorization": "Bearer " + self.config["runner_key"]},
                           method="POST")
         with self.http.open(request, timeout=10) as response:
+            if response.headers.get_content_type() != "application/json":
+                raise ValueError("Website is starting or returned an unexpected page.")
             raw = response.read(4097)
             if len(raw) > 4096:
                 raise ValueError("Unexpectedly large server response.")
-            return json.loads(raw)
+            result = json.loads(raw)
+            if not isinstance(result, dict):
+                raise ValueError("Unexpected server response.")
+            return result
 
     def ack(self):
         if not self.pending_ack:

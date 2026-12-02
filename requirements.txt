@@ -1,0 +1,2 @@
+# Only the hosted website needs this. The Linux runner uses Python's standard library.
+gunicorn==27.0.1
