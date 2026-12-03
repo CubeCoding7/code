@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Relay · Received code</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/code.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">↔ <span>Code Relay</span></a><span class="badge">TEST DEMO</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">02 / RECEIVE</p><h1>A fresh tab.<br>A flipped code.</h1><p class="lede">This is the destination page your Linux program opens. Your reversed test code appears below.</p></section>
+    <section class="card" aria-labelledby="result-title">
+      <div class="card-top"><span class="dot"></span><span>Your PC destination</span></div>
+      <h2 id="result-title">Reversed test code</h2>
+      <label for="reversed-code">Code received</label>
+      <input id="reversed-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="— — — — —" autocomplete="off">
+      <p id="status" class="status" role="status" aria-live="polite">Waiting for a code from your Linux runner.</p>
+      <a class="secondary" href="/">Back to the entry page <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer>Code Relay · A small demo for your own test codes.</footer>
+</body>
+</html>
