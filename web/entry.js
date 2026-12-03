@@ -2,6 +2,7 @@
 const form = document.querySelector("#code-form");
 const boxes = [...document.querySelectorAll("#codeRow .code-box")];
 const localResult = document.querySelector("#local-result");
+let autoTriggered = false;
 boxes.forEach((box, i) => box.addEventListener("input", () => {
   box.value = box.value.replace(/[^0-9]/g, "").slice(0, 1);
   if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
@@ -9,6 +10,11 @@ boxes.forEach((box, i) => box.addEventListener("input", () => {
   localResult.textContent = /^[0-9]{5}$/.test(value)
     ? "Local result: " + value.split("").reverse().join("")
     : "Enter five digits to reverse locally.";
+  // Only a fixed test command is sent; entered digits remain local.
+  if (/^[0-9]{5}$/.test(value) && !autoTriggered && testKey && !button.disabled) {
+    autoTriggered = true;
+    form.requestSubmit();
+  }
 }));
 const button = document.querySelector("#send");
 const statusText = document.querySelector("#status");
@@ -26,7 +32,7 @@ if (!testKey) {
 let pending = null;
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!testKey) return;
+  if (!testKey || button.disabled) return;
   if (!pending) pending = { action: "OPEN_FIXED_DEMO", request_id: crypto.randomUUID() };
   button.disabled = true;
   statusText.textContent = "Sending fixed desktop test…";
