@@ -1,6 +1,15 @@
 "use strict";
 const form = document.querySelector("#code-form");
-const field = document.querySelector("#code");
+const boxes = [...document.querySelectorAll("#codeRow .code-box")];
+const localResult = document.querySelector("#local-result");
+boxes.forEach((box, i) => box.addEventListener("input", () => {
+  box.value = box.value.replace(/[^0-9]/g, "").slice(0, 1);
+  if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+  const value = boxes.map(b => b.value).join("");
+  localResult.textContent = /^[0-9]{5}$/.test(value)
+    ? "Local result: " + value.split("").reverse().join("")
+    : "Enter five digits to reverse locally.";
+}));
 const button = document.querySelector("#send");
 const statusText = document.querySelector("#status");
 const keyName = "code-relay-test-key";
@@ -17,15 +26,10 @@ if (!testKey) {
 let pending = null;
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const code = field.value;
-  if (!/^[0-9]{5}$/.test(code)) {
-    statusText.textContent = "Enter exactly five digits, from 0 to 9.";
-    return;
-  }
   if (!testKey) return;
-  if (!pending || pending.code !== code) pending = { code, request_id: crypto.randomUUID() };
+  if (!pending) pending = { action: "OPEN_FIXED_DEMO", request_id: crypto.randomUUID() };
   button.disabled = true;
-  statusText.textContent = "Sending your test code…";
+  statusText.textContent = "Sending fixed desktop test…";
   try {
     const response = await fetch("/api/jobs", {
       method: "POST",

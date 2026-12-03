@@ -2,7 +2,7 @@
 const code = new URLSearchParams(location.hash.slice(1)).get("value");
 const field = document.querySelector("#reversed-code");
 const statusText = document.querySelector("#status");
-if (code && /^[0-9]{5}$/.test(code)) {
+if (code === "54321") {
   field.value = code;
   field.dispatchEvent(new Event("input", { bubbles: true }));
   field.dispatchEvent(new Event("change", { bubbles: true }));

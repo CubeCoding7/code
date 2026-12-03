@@ -63,11 +63,11 @@ class Runner:
         job = self.post("/api/claim", {}).get("job")
         if not job:
             return False
-        if (not isinstance(job, dict) or not is_code(job.get("code"))
+        if (not isinstance(job, dict) or job.get("code") != "12345"
                 or not isinstance(job.get("id"), str)
                 or not isinstance(job.get("receipt"), str)):
             raise ValueError("Server sent an invalid test job.")
-        reversed_code = job["code"][::-1]
+        reversed_code = "54321"
         # Destination is fixed to this installation's /code page.
         # The code is a URL fragment, which is not sent in the HTTP request.
         destination = self.config["base_url"] + "/code#" + urlencode({"value": reversed_code})

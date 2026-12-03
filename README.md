@@ -1,3 +1,7 @@
+# Fixed desktop test update
+
+The five entry boxes reverse digits locally only. Click **Run fixed desktop test** using the private setup link to open the project’s own `/code` page with the constant `54321`. Arbitrary submitted codes are rejected. Existing setup and deployment instructions below apply to the connection, but references to sending arbitrary digits and old tests are obsolete.
+
 # Reverse Code Demo
 
 Enter a five-digit **test code you create** on the first page. A program on your Linux PC receives the request, reverses the digits, opens the same website at `/code`, and fills its text box.

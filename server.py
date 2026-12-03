@@ -146,12 +146,12 @@ def create_app(config=None, db_path=None):
         authorize(env, config["submit_key"] if path == "/api/jobs" else config["runner_key"])
         data = json_body(env)
         if path == "/api/jobs":
-            if not is_code(data.get("code")):
-                raise HTTPError(400, "Enter exactly five digits, from 0 to 9.")
+            if data.get("action") != "OPEN_FIXED_DEMO" or set(data) != {"action", "request_id"}:
+                raise HTTPError(400, "Only the fixed desktop test is supported.")
             job_id = data.get("request_id")
             if not valid_id(job_id):
                 raise HTTPError(400, "A valid request ID is required.")
-            jobs.put(data["code"], job_id)
+            jobs.put("12345", job_id)
             return 202, {"id": job_id, "status": "queued"}, None
         if path == "/api/claim":
             return 200, {"job": jobs.claim()}, None

@@ -1,3 +1,7 @@
+# Fixed desktop test update
+
+The five entry boxes reverse digits locally only. Click **Run fixed desktop test** using the private setup link to open the project’s own `/code` page with the constant `54321`. Arbitrary submitted codes are rejected. Existing setup and deployment instructions below apply to the connection, but references to sending arbitrary digits and old tests are obsolete.
+
 # Laptop anywhere → Render website → home Linux PC
 
 The website runs on Render. Your laptop only uses its browser. Your home PC runs `runner.py`, which checks Render for work and opens `/code` in the PC's own browser with the reversed test code filled in. Both devices need internet access; they do not need to be on the same network. No router port forwarding is needed.
