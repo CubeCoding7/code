@@ -3,6 +3,8 @@
 import argparse
 import json
 import logging
+import os
+import shutil
 import time
 import webbrowser
 from pathlib import Path
@@ -10,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from common import RUNNER_CONFIG, is_code, read_settings
+from common import ROOT, RUNNER_CONFIG, is_code, read_settings
 
 log = logging.getLogger("runner")
 
@@ -21,10 +23,60 @@ class NoRedirects(HTTPRedirectHandler):
         return None
 
 
+class VerifyBrowser:
+    """Visible, persistent browser automation restricted to this site's /verify page."""
+
+    def __init__(self, config):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as error:
+            raise RuntimeError(
+                "Browser automation requires Playwright. Install requirements-runner.txt "
+                "and run: python3 -m playwright install chromium"
+            ) from error
+        self.base_url = config["base_url"]
+        self.profile_dir = Path(os.environ.get("RELAY_BROWSER_PROFILE", ROOT / ".browser-profile"))
+        self.profile_dir.mkdir(parents=True, exist_ok=True)
+        self._playwright = sync_playwright().start()
+        executable = (os.environ.get("RELAY_BROWSER_EXECUTABLE")
+                      or shutil.which("chromium") or shutil.which("chromium-browser")
+                      or shutil.which("google-chrome"))
+        options = {
+            "user_data_dir": str(self.profile_dir),
+            "headless": os.environ.get("RELAY_BROWSER_HEADLESS") == "1",
+        }
+        if executable:
+            options["executable_path"] = executable
+        try:
+            self.context = self._playwright.chromium.launch_persistent_context(**options)
+        except Exception:
+            self._playwright.stop()
+            raise
+        self.page = self.context.pages[0] if self.context.pages else self.context.new_page()
+
+    def fill(self, code):
+        try:
+            self.page.goto(self.base_url + "/verify", wait_until="domcontentloaded", timeout=30000)
+            field = self.page.locator("#verify-code")
+            field.wait_for(state="visible", timeout=15000)
+            field.fill(code)
+            self.page.bring_to_front()
+            return field.input_value() == code
+        except Exception as error:
+            raise RuntimeError(f"Browser automation failed: {error}") from error
+
+    def close(self):
+        try:
+            self.context.close()
+        finally:
+            self._playwright.stop()
+
+
 class Runner:
-    def __init__(self, config, open_tab=None):
+    def __init__(self, config, open_tab=None, fill_verify=None):
         self.config = config
         self.open_tab = open_tab or webbrowser.open_new_tab
+        self.fill_verify = fill_verify
         self.http = build_opener(NoRedirects())
         self.pending_ack = None
 
@@ -68,14 +120,19 @@ class Runner:
                 or not isinstance(job.get("receipt"), str)):
             raise ValueError("Server sent an invalid test job.")
         reversed_code = job["code"][::-1]
-        # Destination is fixed to this installation's /code page.
-        # The code is a URL fragment, which is not sent in the HTTP request.
-        destination = self.config["base_url"] + "/code#" + urlencode({"value": reversed_code})
-        if not self.open_tab(destination):
-            raise RuntimeError("Could not open the browser. Run this in your Linux desktop session.")
+        if self.fill_verify:
+            if not self.fill_verify(reversed_code):
+                raise RuntimeError("Browser automation could not fill the verification field.")
+        else:
+            # Destination is fixed to this installation's /code page.
+            # The code is a URL fragment, which is not sent in the HTTP request.
+            destination = self.config["base_url"] + "/code#" + urlencode({"value": reversed_code})
+            if not self.open_tab(destination):
+                raise RuntimeError("Could not open the browser. Run this in your Linux desktop session.")
         self.pending_ack = {"id": job["id"], "receipt": job["receipt"]}
         self.ack()
-        log.info("Opened /code with the reversed test digits.")
+        log.info("Opened %s with the reversed test digits.",
+                 "/verify" if self.fill_verify else "/code")
         return True
 
     def run(self, interval=2):
@@ -95,11 +152,22 @@ class Runner:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=RUNNER_CONFIG)
+    parser.add_argument("--automate", action="store_true",
+                        help="Fill this website's /verify field with Playwright")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    browser = None
     try:
-        Runner(read_settings(args.config, "runner")).run()
+        config = read_settings(args.config, "runner")
+        runner = Runner(config)
+        if args.automate:
+            browser = VerifyBrowser(config)
+            runner.fill_verify = browser.fill
+        runner.run()
     except KeyboardInterrupt:
         print("\nRunner stopped.")
     except (FileNotFoundError, ValueError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")
+    finally:
+        if browser is not None:
+            browser.close()

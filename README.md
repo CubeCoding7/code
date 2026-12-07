@@ -14,7 +14,7 @@ Follow **[RENDER_SETUP.md](RENDER_SETUP.md)** to host the website on Render and 
 
 ## Try it on your Linux PC
 
-You need Python 3.10 or newer and a desktop web browser. The local demo and PC runner have no Python package dependencies.
+You need Python 3.10 or newer and a desktop web browser. The local demo and standard PC runner use only Python's standard library; the optional `/verify` automation adds Playwright.
 
 1. Extract `reverse-code-demo.zip`.
 2. Open a terminal **inside the extracted `reverse-code-demo` folder**, in your normal Linux desktop session.
@@ -42,6 +42,19 @@ Run this from your graphical desktop, not a headless SSH session. The PC must be
 The runner opens `/code#value=54321`. The destination page reads the fragment, sets the text field, and removes the fragment from the address bar. It fills the field immediately; it does not simulate physical keyboard presses or submit a form. Reloading the destination clears the filled value; send a new test to repeat it.
 
 The destination is always `/code` on your configured website. Requests cannot choose an executable, shell command, or another destination. The runner only makes outgoing requests; it does not need an inbound port on your PC.
+
+### Optional `/verify` browser automation
+
+The runner can instead use Playwright to fill the verification field on this website's `/verify` page. This mode is locked to the configured website and the `#verify-code` field; it does not accept arbitrary URLs or selectors.
+
+```bash
+python3 -m venv .venv-runner
+.venv-runner/bin/python -m pip install -r requirements-runner.txt
+.venv-runner/bin/python -m playwright install chromium
+.venv-runner/bin/python runner.py --automate
+```
+
+The automation opens a visible, persistent Chromium profile stored in `.browser-profile/`. Stop any regular runner before starting this mode. Never run more than one receiver for the same queue.
 
 ## Put the website on your real domain
 
@@ -89,6 +102,7 @@ For automatic startup, add `python3 /absolute/path/to/runner.py` to your desktop
 | `runner.py` | Reverses the code and opens the browser on Linux |
 | `common.py` | Shared configuration and input validation |
 | `configure_pc.py` | Connects this Linux PC to a hosted website |
+| `requirements-runner.txt` | Optional Playwright dependency for `/verify` automation |
 | `render.yaml` | Render Free web-service deployment configuration |
 | `requirements.txt` | Dependency for the hosted web server |
 | `RENDER_SETUP.md` | Instructions for laptop-to-PC use across the internet |

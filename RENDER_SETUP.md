@@ -61,7 +61,23 @@ python3 runner.py
 
 Leave this terminal running. The PC must stay awake, online, and logged into its graphical desktop. To choose Firefox explicitly, use `BROWSER=firefox python3 runner.py`.
 
-The runner needs only Python 3.10+; do not install the server's requirements on the PC. For desktop startup, add `python3 /absolute/path/to/runner.py` to your startup applications. Run only one runner for this queue.
+To fill the website's `/verify` field with browser automation instead of opening `/code`, install the optional runner dependency and Chromium once:
+
+```bash
+python3 -m venv .venv-runner
+.venv-runner/bin/python -m pip install -r requirements-runner.txt
+.venv-runner/bin/python -m playwright install chromium
+```
+
+Then start the automated runner instead of the regular one:
+
+```bash
+.venv-runner/bin/python runner.py --automate
+```
+
+Automation is restricted to the configured website's `/verify` page and `#verify-code` field. It cannot target arbitrary URLs or third-party domains. Run only one receiver at a time.
+
+The standard runner needs only Python 3.10+; do not install the server's requirements on the PC. The optional Playwright automation uses its isolated `.venv-runner` environment. For desktop startup, add `python3 /absolute/path/to/runner.py` to your startup applications. Run only one runner for this queue.
 
 ## 4. Use your laptop from anywhere
 

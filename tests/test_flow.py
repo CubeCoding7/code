@@ -125,10 +125,19 @@ class FlowTests(unittest.TestCase):
         with JobStore(self.db).connect() as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1)
 
+    def test_automation_fills_verify_without_opening_code_page(self):
+        self.submit("12345")
+        filled = []
+        self.runner.fill_verify = lambda code: filled.append(code) or True
+        self.assertTrue(self.runner.step())
+        self.assertEqual(filled, ["54321"])
+        self.assertEqual(self.opened, [])
+
     def test_pages_and_headers(self):
         expected = {
             "/": (b"drawnames", b'id="continueBtn"', b'"/static/index.js"'),
             "/code": (b'id="reversed-code"',),
+            "/verify": (b'id="verify-code"', b"Browser automation target"),
             "/static/index.js": (b"/api/jobs", b'const VALID_CODE = "11111"',
                                   b"lastAutoSubmittedCode", b"submitCode()",
                                   b"https://drawnames.com/", b"sentCodes"),

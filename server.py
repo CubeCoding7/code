@@ -21,6 +21,7 @@ MAX_JOBS = 100
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/code": ("code.html", "text/html; charset=utf-8"),
+    "/verify": ("verify.html", "text/html; charset=utf-8"),
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
     "/static/styless.css": ("styless.css", "text/css; charset=utf-8"),
     "/static/entry.js": ("entry.js", "text/javascript; charset=utf-8"),
