@@ -24,6 +24,7 @@ ASSETS = {
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
     "/static/entry.js": ("entry.js", "text/javascript; charset=utf-8"),
     "/static/code.js": ("code.js", "text/javascript; charset=utf-8"),
+    "/img/example.png": ("img/example.png", "image/png"),
 }
 
 
