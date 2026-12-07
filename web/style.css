@@ -183,8 +183,8 @@
         top: 14px;
       }
         .img {
-                stylewidth: 25px;
-                height: auto;
+                stylewidth: 32px;
+                height: 32px;
                 border-radius: 8px;
                 flex-shrink: 0
         }
