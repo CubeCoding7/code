@@ -149,7 +149,7 @@ def create_app(config=None, db_path=None):
         if method != "POST":
             raise HTTPError(405, "Use POST.")
         origin = env.get("HTTP_ORIGIN")
-        if origin and origin != config["https://drawnames.com"]:
+        if origin and origin != config["base_url"]:
             raise HTTPError(403, "Origin does not match the configured website.")
         authorize(env, config["submit_key"] if path == "/api/jobs" else config["runner_key"])
         data = json_body(env)
