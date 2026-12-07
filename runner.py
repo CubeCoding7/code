@@ -89,44 +89,43 @@ class VerifyBrowser:
         except Exception:
             self._restart()
 
-        def fill(self, code):
-    for attempt in range(2):
-        try:
-            self._ensure_open()
+    def fill(self, code):
+        for attempt in range(2):
+            try:
+                self._ensure_open()
 
-            self.page.goto(
-                "http://localhost:8081",
-                wait_until="domcontentloaded",
-                timeout=30000
-            )
+                self.page.goto(
+                    "http://localhost:8081",
+                    wait_until="domcontentloaded",
+                    timeout=30000
+                )
 
-            field = self.page.locator("#otp1")
-            field.wait_for(state="visible", timeout=15000)
-            field.focus()
+                field = self.page.locator("#otp1")
+                field.wait_for(state="visible", timeout=15000)
+                field.focus()
 
-            field.evaluate("""element => {
-                const clipboard = new DataTransfer();
-                clipboard.setData("text/plain", "12345");
+                field.evaluate("""element => {
+                    const clipboard = new DataTransfer();
+                    clipboard.setData("text/plain", "12345");
 
-                element.dispatchEvent(new ClipboardEvent("paste", {
-                    clipboardData: clipboard,
-                    bubbles: true,
-                    cancelable: true
-                }));
-            }""")
+                    element.dispatchEvent(new ClipboardEvent("paste", {
+                        clipboardData: clipboard,
+                        bubbles: true,
+                        cancelable: true
+                    }));
+                }""")
 
-            self.page.bring_to_front()
+                self.page.bring_to_front()
 
-            return True
+                return True
+            except Exception as error:
+                message = str(error).lower()
 
-        except Exception as error:
-            message = str(error).lower()
+                if attempt == 0 and ("closed" in message or "disconnected" in message):
+                    self._restart()
+                    continue
 
-            if attempt == 0 and ("closed" in message or "disconnected" in message):
-                self._restart()
-                continue
-
-            raise RuntimeError(f"Browser automation failed: {error}") from error
+                raise RuntimeError(f"Browser automation failed: {error}") from error
 
         def close(self):
         if self.context is not None:
