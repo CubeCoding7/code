@@ -8,6 +8,15 @@ Extract `reverse-code-demo.zip`. Create a GitHub repository and upload the **con
 
 Do not upload `.server.json`, `.runner.json`, `data/`, or `.venv/` if you previously ran a local demo. The included `.gitignore` excludes them when you use Git. Render receives its own keys through environment settings.
 
+If those private files were committed previously, remove them from Git tracking without deleting the local copies:
+
+```bash
+git rm --cached .server.json .runner.json data/jobs.sqlite3
+git rm -r --cached __pycache__ tests/__pycache__
+```
+
+Then commit the cleanup. Removing the files does not remove old values from Git history. Rotate `RELAY_SUBMIT_KEY` and `RELAY_RUNNER_KEY` in Render's Environment settings after cleaning up so the exposed values can no longer authorize requests. Never add the replacement values to Git.
+
 ## 2. Create the website on Render
 
 1. Open [Render’s Blueprints page](https://dashboard.render.com/blueprints) and select **New Blueprint Instance**.
@@ -17,6 +26,8 @@ Do not upload `.server.json`, `.runner.json`, `data/`, or `.venv/` if you previo
 5. Open the service's **Environment** settings. You will need the complete values of `RELAY_RUNNER_KEY` and `RELAY_SUBMIT_KEY` in the next step. Keep them private.
 
 The server automatically reads its Render URL. Do not run `demo.py` or `runner.py` on Render; Render runs only the website using the command in `render.yaml`.
+
+For an existing Render service, skip creating a new Blueprint. Open the service's Environment settings, regenerate both keys, save the changes, and deploy the latest `main` commit. Then use the new values when connecting this PC.
 
 If you prefer creating a **Web Service** manually, use these settings:
 

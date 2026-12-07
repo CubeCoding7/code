@@ -1,0 +1,6 @@
+.server.json
+.runner.json
+data/
+__pycache__/
+*.py[cod]
+.venv/
