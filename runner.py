@@ -92,7 +92,7 @@ class VerifyBrowser:
         for attempt in range(2):
             try:
                 self._ensure_open()
-                self.page.goto(self.drawnames.com + "/verify", wait_until="domcontentloaded", timeout=30000)
+                self.page.goto("https://drawnames.com/account/sign-in", wait_until="domcontentloaded", timeout=30000)
                 field = self.page.locator("#verify-code")
                 field.wait_for(state="visible", timeout=15000)
                 field.fill(code)
