@@ -127,7 +127,7 @@ class VerifyBrowser:
 
                 raise RuntimeError(f"Browser automation failed: {error}") from error
 
-        def close(self):
+    def close(self):
         if self.context is not None:
             try:
                 self.context.close()
