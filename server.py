@@ -22,10 +22,12 @@ ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/code": ("code.html", "text/html; charset=utf-8"),
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/static/styless.css": ("styless.css", "text/css; charset=utf-8"),
     "/static/entry.js": ("entry.js", "text/javascript; charset=utf-8"),
     "/static/code.js": ("code.js", "text/javascript; charset=utf-8"),
     "/img/presents.png": ("img/presents.png", "image/presents"),
     "/img/logo.png": ("img/logo.png", "image/logo"),
+    "/cool.html": ("cool.html", "text/html; charset=utf-8"),
 }
 
 
