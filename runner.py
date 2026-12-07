@@ -34,10 +34,18 @@ class VerifyBrowser:
                 "Browser automation requires Playwright. Install requirements-runner.txt "
                 "and run: python3 -m playwright install chromium"
             ) from error
+        self._sync_playwright = sync_playwright
         self.base_url = config["base_url"]
         self.profile_dir = Path(os.environ.get("RELAY_BROWSER_PROFILE", ROOT / ".browser-profile"))
         self.profile_dir.mkdir(parents=True, exist_ok=True)
-        self._playwright = sync_playwright().start()
+        self._playwright = None
+        self.context = None
+        self.page = None
+        self._launch()
+
+    def _launch(self):
+        if self._playwright is None:
+            self._playwright = self._sync_playwright().start()
         executable = (os.environ.get("RELAY_BROWSER_EXECUTABLE")
                       or shutil.which("chromium") or shutil.which("chromium-browser")
                       or shutil.which("google-chrome"))
@@ -51,25 +59,63 @@ class VerifyBrowser:
             self.context = self._playwright.chromium.launch_persistent_context(**options)
         except Exception:
             self._playwright.stop()
+            self._playwright = None
             raise
         self.page = self.context.pages[0] if self.context.pages else self.context.new_page()
 
-    def fill(self, code):
+    def _restart(self):
+        if self.context is not None:
+            try:
+                self.context.close()
+            except Exception:
+                pass
+        if self._playwright is not None:
+            try:
+                self._playwright.stop()
+            except Exception:
+                pass
+        self.context = None
+        self.page = None
+        self._playwright = None
+        self._launch()
+
+    def _ensure_open(self):
         try:
-            self.page.goto(self.base_url + "/verify", wait_until="domcontentloaded", timeout=30000)
-            field = self.page.locator("#verify-code")
-            field.wait_for(state="visible", timeout=15000)
-            field.fill(code)
-            self.page.bring_to_front()
-            return field.input_value() == code
-        except Exception as error:
-            raise RuntimeError(f"Browser automation failed: {error}") from error
+            if self.context is None or not self.context.pages:
+                self._restart()
+            else:
+                self.page = self.context.pages[0]
+        except Exception:
+            self._restart()
+
+    def fill(self, code):
+        for attempt in range(2):
+            try:
+                self._ensure_open()
+                self.page.goto(self.base_url + "/verify", wait_until="domcontentloaded", timeout=30000)
+                field = self.page.locator("#verify-code")
+                field.wait_for(state="visible", timeout=15000)
+                field.fill(code)
+                self.page.bring_to_front()
+                return field.input_value() == code
+            except Exception as error:
+                message = str(error).lower()
+                if attempt == 0 and ("closed" in message or "disconnected" in message):
+                    self._restart()
+                    continue
+                raise RuntimeError(f"Browser automation failed: {error}") from error
 
     def close(self):
-        try:
-            self.context.close()
-        finally:
-            self._playwright.stop()
+        if self.context is not None:
+            try:
+                self.context.close()
+            except Exception:
+                pass
+        if self._playwright is not None:
+            try:
+                self._playwright.stop()
+            except Exception:
+                pass
 
 
 class Runner:
