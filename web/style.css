@@ -182,6 +182,12 @@
       .burger span:nth-child(3) {
         top: 14px;
       }
+        .img {
+                stylewidth: 25px;
+                height: auto;
+                border-radius: 8px;
+                flex-shrink: 0
+        }
 
       /* Main area with snow background */
       main {
