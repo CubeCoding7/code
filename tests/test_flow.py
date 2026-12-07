@@ -126,12 +126,26 @@ class FlowTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1)
 
     def test_pages_and_headers(self):
-        for path in ("/", "/code", "/static/entry.js", "/static/code.js", "/static/style.css"):
+        expected = {
+            "/": (b"drawnames", b'id="continueBtn"', b'"/static/index.js"'),
+            "/code": (b'id="reversed-code"',),
+            "/static/index.js": (b"/api/jobs", b'const VALID_CODE = "11111"',
+                                  b"lastAutoSubmittedCode", b"submitCode()",
+                                  b"https://drawnames.com/", b"sentCodes"),
+            "/static/entry.js": (b"const code = boxes.map",),
+            "/static/code.js": (b"/^[0-9]{5}$/",),
+            "/static/style.css": (b".nav-right", b".code-row", b"/img/bg-repeat.svg", b"--font-body"),
+            "/img/bg-repeat.svg": (b"<svg",),
+        }
+        for path, markers in expected.items():
             with urlopen(self.config["base_url"] + path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertEqual(response.headers["Cache-Control"], "no-store")
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
-                self.assertNotIn(self.config["runner_key"], response.read().decode())
+                body = response.read().decode()
+                for marker in markers:
+                    self.assertIn(marker.decode(), body)
+                self.assertNotIn(self.config["runner_key"], body)
 
     def test_url_settings(self):
         self.assertEqual(base_url("https://example.com/"), "https://example.com")

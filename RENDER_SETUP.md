@@ -1,7 +1,3 @@
-# Fixed desktop test update
-
-The five entry boxes reverse digits locally only. Click **Run fixed desktop test** using the private setup link to open the project’s own `/code` page with the constant `54321`. Arbitrary submitted codes are rejected. Existing setup and deployment instructions below apply to the connection, but references to sending arbitrary digits and old tests are obsolete.
-
 # Laptop anywhere → Render website → home Linux PC
 
 The website runs on Render. Your laptop only uses its browser. Your home PC runs `runner.py`, which checks Render for work and opens `/code` in the PC's own browser with the reversed test code filled in. Both devices need internet access; they do not need to be on the same network. No router port forwarding is needed.
@@ -59,8 +55,8 @@ The runner needs only Python 3.10+; do not install the server's requirements on 
 ## 4. Use your laptop from anywhere
 
 1. Open and bookmark the private entry link printed by `configure_pc.py` on your laptop.
-2. Enter a made-up five-digit code and click **Reverse & send**.
-3. With the service awake and runner active, the PC normally receives it within about two seconds and opens the site's `/code` page. For `12345`, the PC's text field shows `54321`.
+2. Enter any five-digit code. The fifth digit submits it automatically.
+3. With the service awake and runner active, the PC normally receives it within about two seconds and opens the site's `/code` page with the reversed value filled in. Only `11111` enables Continue, and Continue opens `https://drawnames.com/`.
 
 The laptop does not run a Python script. The browser action happens on whichever computer is running `runner.py`. The destination is filled automatically; it is not automatically submitted.
 

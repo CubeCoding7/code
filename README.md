@@ -1,12 +1,12 @@
-# Fixed desktop test update
-
-The five entry boxes reverse digits locally only. Click **Run fixed desktop test** using the private setup link to open the project’s own `/code` page with the constant `54321`. Arbitrary submitted codes are rejected. Existing setup and deployment instructions below apply to the connection, but references to sending arbitrary digits and old tests are obsolete.
-
 # Reverse Code Demo
 
-Enter a five-digit **test code you create** on the first page. A program on your Linux PC receives the request, reverses the digits, opens the same website at `/code`, and fills its text box.
+Enter any five-digit test code on the first page. A program on your Linux PC receives the request, reverses the digits, opens the same website at `/code`, and fills its text box.
 
 Examples: `12345` → `54321`, `12000` → `00021`, `00123` → `32100`.
+
+`11111` is the only code that enables **Continue**. Every other code still reaches the PC and is reversed, but the page shows **This code is not valid** and keeps Continue disabled. For `11111`, Continue opens [drawnames.com](https://drawnames.com/).
+
+Re-entering a code on the same page is allowed, but that code is not sent to the PC a second time.
 
 ## Use your laptop away from home
 
@@ -25,7 +25,7 @@ You need Python 3.10 or newer and a desktop web browser. The local demo and PC r
    ```
 
 4. The first page opens in your default browser. If it does not, copy the private test link printed in the terminal into your browser.
-5. Enter `12345` and press **Reverse & send**. Within about two seconds, a second tab should open at `http://127.0.0.1:8765/code` with `54321` filled in.
+5. Type any five digits. The fifth digit submits automatically, and within about two seconds a second tab should open at `http://127.0.0.1:8765/code` with the reversed value filled in. Only `11111` enables Continue.
 
 Keep the terminal open. Press **Ctrl+C** to stop the website and runner. The demo creates `.server.json`, `.runner.json`, and a `data` folder beside the source files. Do not publish the settings files; they contain the keys for your installation.
 
@@ -92,7 +92,10 @@ For automatic startup, add `python3 /absolute/path/to/runner.py` to your desktop
 | `render.yaml` | Render Free web-service deployment configuration |
 | `requirements.txt` | Dependency for the hosted web server |
 | `RENDER_SETUP.md` | Instructions for laptop-to-PC use across the internet |
-| `web/` | Both pages, styles, and their JavaScript |
+| `web/index.html`, `web/style.css` | The active entry page and its visual styling |
+| `web/index.js` | Code-box input and automatic desktop submission |
+| `web/code.html`, `web/code.js` | The result page and result rendering |
+| `web/entry.js`, `web/styless.css` | Script and styles for the optional extra page |
 | `tests/` | Standard-library integration and hosted-configuration tests |
 
 ## Delivery behavior

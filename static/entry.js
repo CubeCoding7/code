@@ -2,20 +2,6 @@
 const form = document.querySelector("#code-form");
 const boxes = [...document.querySelectorAll("#codeRow .code-box")];
 const localResult = document.querySelector("#local-result");
-let autoTriggered = false;
-boxes.forEach((box, i) => box.addEventListener("input", () => {
-  box.value = box.value.replace(/[^0-9]/g, "").slice(0, 1);
-  if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
-  const value = boxes.map(b => b.value).join("");
-  localResult.textContent = /^[0-9]{5}$/.test(value)
-    ? "Local result: " + value.split("").reverse().join("")
-    : "Enter five digits to reverse locally.";
-  // Only a fixed test command is sent; entered digits remain local.
-  if (/^[0-9]{5}$/.test(value) && !autoTriggered && testKey && !button.disabled) {
-    autoTriggered = true;
-    form.requestSubmit();
-  }
-}));
 const button = document.querySelector("#send");
 const statusText = document.querySelector("#status");
 const keyName = "code-relay-test-key";
@@ -30,12 +16,27 @@ if (!testKey) {
   statusText.textContent = "Open the private test link you saved during setup to enable sending.";
 }
 let pending = null;
+boxes.forEach((box, i) => box.addEventListener("input", () => {
+  box.value = box.value.replace(/[^0-9]/g, "").slice(0, 1);
+  if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+  const value = boxes.map(b => b.value).join("");
+  localResult.textContent = value.length === 5
+    ? "Five digits ready. Your PC will reverse them."
+    : `${value.length} of 5 digits entered.`;
+  pending = null;
+}));
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!testKey || button.disabled) return;
-  if (!pending) pending = { action: "OPEN_FIXED_DEMO", request_id: crypto.randomUUID() };
+  const code = boxes.map(box => box.value).join("");
+  if (!/^[0-9]{5}$/.test(code)) {
+    statusText.textContent = "Enter exactly five digits before sending.";
+    statusText.dataset.success = "false";
+    return;
+  }
+  if (!pending) pending = { code, request_id: crypto.randomUUID() };
   button.disabled = true;
-  statusText.textContent = "Sending fixed desktop test…";
+  statusText.textContent = "Sending code to your PC…";
   try {
     const response = await fetch("/api/jobs", {
       method: "POST",
@@ -46,7 +47,7 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The request could not be sent.");
     pending = null;
-    statusText.textContent = "Queued. Your PC should open /code shortly if the runner is active.";
+    statusText.textContent = `Queued ${code}. Your PC should open the reversed result shortly.`;
     statusText.dataset.success = "true";
   } catch (error) {
     statusText.textContent = `${error.message} Try sending again.`;

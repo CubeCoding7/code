@@ -17,17 +17,17 @@
         <p class="eyebrow">01 / SEND</p>
         <h1>Five digits.<br />One little flip.</h1>
         <p class="lede">
-          Reverse numbers locally. Completing all five boxes also starts a fixed
-          desktop test when authorized.
+          Enter five digits, then send them to your PC. The runner reverses the
+          digits and opens the result on this site.
         </p>
       </section>
       <section class="card" aria-labelledby="form-title">
         <div class="card-top">
           <span class="dot"></span><span>Your test workspace</span>
         </div>
-        <h2 id="form-title">Number reversal and desktop test</h2>
+        <h2 id="form-title">Number reversal test</h2>
         <form id="code-form">
-          <label>Five-digit local test number</label>
+          <label>Five-digit test number</label>
           <div class="code-row" id="codeRow">
             <input
               class="code-box"
@@ -66,14 +66,13 @@
             />
           </div>
           <p class="hint" id="local-result" aria-live="polite">
-            Enter five digits to reverse locally.
+            Enter five digits to send to your PC.
           </p>
           <p class="hint">
-            The desktop receives only the fixed test action, not your digits.
-            Automatic test runs once per page load.
+            Your PC receives the digits, reverses them, and opens the result.
           </p>
           <button id="send" type="submit">
-            Run fixed desktop test <span aria-hidden="true">↗</span>
+            Reverse &amp; send <span aria-hidden="true">↗</span>
           </button>
         </form>
         <p id="status" class="status" role="status" aria-live="polite">
@@ -81,9 +80,9 @@
         </p>
       </section>
       <div class="example">
-        <span>FIXED TEST INPUT <b>12345</b></span
+        <span>EXAMPLE INPUT <b>12345</b></span
         ><span class="arrow" aria-hidden="true">→</span
-        ><span>FIXED DESKTOP RESULT <b>54321</b></span>
+        ><span>PC RESULT <b>54321</b></span>
       </div>
     </main>
     <footer>Code Relay · A small demo for your own test codes.</footer>
